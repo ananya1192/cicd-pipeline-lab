@@ -165,3 +165,32 @@ jobs:
 
           echo "Application endpoint verification failed"
           exit 1
+
+      - name: Test Kubernetes Rollback
+        run: |
+          echo "Creating a faulty deployment revision..."
+
+          kubectl set image deployment/cicd-pipeline \
+            cicd-pipeline=cicd-pipeline:invalid-rollback-test
+
+          echo "Waiting for the faulty rollout to fail..."
+
+          if kubectl rollout status deployment/cicd-pipeline --timeout=45s; then
+            echo "Unexpected: faulty rollout succeeded"
+            exit 1
+          else
+            echo "Faulty rollout failed as expected."
+          fi
+
+          echo "Rolling back to the previous working revision..."
+
+          kubectl rollout undo deployment/cicd-pipeline
+
+          kubectl rollout status deployment/cicd-pipeline --timeout=180s
+
+          echo "Verifying deployment after rollback..."
+
+          kubectl get deployments
+          kubectl get pods
+
+          curl --fail http://localhost:8081/api/v1/status
