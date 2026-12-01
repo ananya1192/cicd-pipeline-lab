@@ -1,3 +1,4 @@
+
 package com.example.cicdpipeline;
 
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ class StatusControllerTest {
     void statusEndpointShouldReturnApplicationStatus() throws Exception {
         mockMvc.perform(get("/api/v1/status"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.status").value("DOWN"))
                 .andExpect(jsonPath("$.application").value("CI/CD Pipeline Lab"));
     }
 
